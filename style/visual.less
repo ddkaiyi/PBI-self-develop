@@ -1,0 +1,66 @@
+.chart-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.axis {
+    font-size: 10px;
+}
+
+/* 矩形内数字大小由格式窗格「矩形内数字大小」控制，不在此写死 font-size */
+.bar-label {
+    font-weight: bold;
+    fill: white;
+    pointer-events: none;
+}
+
+.legend-item {
+    cursor: pointer;
+}
+
+/* 图例大小由格式窗格「图例大小（圆圈与文字）」控制，不在此写死 font-size */
+.legend-text {
+}
+
+.tooltip {
+    position: absolute;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+    pointer-events: none;
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 1000;
+}
+
+.line {
+    fill: none;
+    stroke-width: 2;
+}
+
+.line-sales {
+    stroke: #B55CE6;
+}
+
+.line-trans {
+    stroke: #FF6B9D;
+    stroke-dasharray: 5, 5;
+}
+
+.dot {
+    cursor: pointer;
+}
+
+/* 右上角标签大小由格式窗格「右上角标签大小」控制，不在此写死 font-size */
+.rate-label {
+    font-weight: bold;
+    fill: white;
+}
+
+.rate-label-bg {
+    fill-opacity: 1;
+}

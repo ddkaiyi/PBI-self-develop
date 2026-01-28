@@ -1,0 +1,219 @@
+{
+    "dataRoles": [
+        {
+            "displayName": "Brand",
+            "name": "brand",
+            "kind": "Grouping"
+        },
+        {
+            "displayName": "Year Month",
+            "name": "yearMonth",
+            "kind": "Grouping"
+        },
+        {
+            "displayName": "Sales",
+            "name": "sales",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Transactions",
+            "name": "transactions",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Tooltip",
+            "name": "tooltips",
+            "kind": "Grouping"
+        }
+    ],
+    "objects": {
+        "brandColors": {
+            "properties": {
+                "biothermColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "kiehlsColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "lancomeColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "urbanDecayColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "valentinoColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "luxeTotalColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "chartSettings": {
+            "properties": {
+                "showLegend": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "showTooltips": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "showLabels": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "enableDrilldown": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "barLabelFontSize": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "axisLabelFontSize": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "axisTickFontSize": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "legendFontSize": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "legendLabelText": {
+                    "type": {
+                        "text": true
+                    }
+                },
+                "legendLabelFontSize": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "bottomAxisMargin": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "rateLabelFontSize": {
+                    "type": {
+                        "numeric": true
+                    }
+                }
+            }
+        }
+    },
+    "tooltips": {
+        "supportedTypes": {
+            "default": true,
+            "canvas": true
+        },
+        "roles": ["tooltips"]
+    },
+    "dataViewMappings": [
+        {
+            "conditions": [
+                {
+                    "brand": {
+                        "min": 0,
+                        "max": 1
+                    },
+                    "yearMonth": {
+                        "min": 0,
+                        "max": 1
+                    },
+                    "sales": {
+                        "min": 0,
+                        "max": 1
+                    },
+                    "transactions": {
+                        "min": 0,
+                        "max": 1
+                    },
+                    "tooltips": {
+                        "min": 0,
+                        "max": 5
+                    }
+                }
+            ],
+            "categorical": {
+                "categories": {
+                    "select": [
+                        {
+                            "bind": {
+                                "to": "brand"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "yearMonth"
+                            }
+                        }
+                    ]
+                },
+                "values": {
+                    "select": [
+                        {
+                            "bind": {
+                                "to": "sales"
+                            }
+                        },
+                        {
+                            "bind": {
+                                "to": "transactions"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ],
+    "privileges": []
+}

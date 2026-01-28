@@ -1,0 +1,17 @@
+{
+		"version": "1.0.0.0",
+		"author": {"name":"Power BI Visuals Team","email":"pbivizsupport@microsoft.com"},
+		"resources": [
+			{
+				"resourceId": "rId0",
+				"sourceType": 5,
+				"file": "resources/mBBBrandChartB6D682E49DCC4230B18882D11A5EA27F.pbiviz.json"
+			}
+		],
+		"visual": {"name":"mBBBrandChart","displayName":"MBB Brand Chart","guid":"mBBBrandChartB6D682E49DCC4230B18882D11A5EA27F","visualClassName":"Visual","version":"1.0.0.0","description":"Dual-axis bar and line chart for MBB brand analysis","supportUrl":"https://github.com/microsoft/PowerBI-visuals","gitHubUrl":"https://github.com/microsoft/PowerBI-visuals"},
+		"metadata": {
+			"pbivizjson": {
+				"resourceId": "rId0"
+			}
+		}
+	}
