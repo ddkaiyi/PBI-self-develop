@@ -124,6 +124,38 @@ class ChartSettingsCard extends FormattingSettingsCard {
         }
     });
 
+    /** 矩形内数字的颜色 */
+    barLabelColor = new formattingSettings.ColorPicker({
+        name: "barLabelColor",
+        displayName: "矩形内数字颜色",
+        value: { value: "#333333" }
+    });
+
+    /** 是否显示矩形内数字的背景小框 */
+    barLabelShowBackground = new formattingSettings.ToggleSwitch({
+        name: "barLabelShowBackground",
+        displayName: "矩形内数字背景框",
+        value: false
+    });
+
+    /** 矩形内数字背景框的颜色 */
+    barLabelBackgroundColor = new formattingSettings.ColorPicker({
+        name: "barLabelBackgroundColor",
+        displayName: "背景框颜色",
+        value: { value: "#FFFFFF" }
+    });
+
+    /** 矩形内数字背景框的透明度（0 完全透明，100 不透明） */
+    barLabelBackgroundOpacity = new formattingSettings.NumUpDown({
+        name: "barLabelBackgroundOpacity",
+        displayName: "背景框透明度",
+        value: 80,
+        options: {
+            minValue: { type: powerbi.visuals.ValidatorType.Min, value: 0 },
+            maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 100 }
+        }
+    });
+
     /** 左右坐标轴标签（如 Sales、Transactions）的字号 */
     axisLabelFontSize = new formattingSettings.NumUpDown({
         name: "axisLabelFontSize",
@@ -206,6 +238,10 @@ class ChartSettingsCard extends FormattingSettingsCard {
         this.showLabels,
         this.enableDrilldown,
         this.barLabelFontSize,
+        this.barLabelColor,
+        this.barLabelShowBackground,
+        this.barLabelBackgroundColor,
+        this.barLabelBackgroundOpacity,
         this.axisLabelFontSize,
         this.axisTickFontSize,
         this.legendFontSize,

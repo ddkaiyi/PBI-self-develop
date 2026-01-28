@@ -391,8 +391,13 @@ this.xAxisGroup.selectAll('.tick text').style('font-size', axisTickFontSizePx);
 this.yLeftAxisGroup.selectAll('.tick text').style('font-size', axisTickFontSizePx);
 this.yRightAxisGroup.selectAll('.tick text').style('font-size', axisTickFontSizePx);
 
-// Add axis labels
-this.addAxisLabels(leftAxisLabel || 'Sales', rightAxisLabel || 'Transactions');
+// Add axis labels（传入左右轴刻度最大值，用于按数字长度动态计算标题与轴的距离）
+this.addAxisLabels(
+    leftAxisLabel || 'Sales',
+    rightAxisLabel || 'Transactions',
+    yLeft.domain()[1],
+    yRight.domain()[1]
+);
 
 // Update rate labels with actual field names
 this.updateRateLabels(leftAxisLabel || 'Sales', rightAxisLabel || 'Transactions');
@@ -712,29 +717,61 @@ exit => exit.call(exit => exit.transition().duration(duration).attr('r', 0).remo
     legendItems.exit().remove();
 }
 
-// Render bar labels (always show in middle of bars) - AFTER all other elements
-// 矩形内数字大小：使用格式窗格 barLabelFontSize 设置（settings 第一个数字类项）
+// Render bar labels (always show in middle of bars) - 支持数字颜色、背景小框及背景框颜色
 const barLabelSize = this.formattingSettings.chartSettingsCard.barLabelFontSize.value ?? 8;
 const barLabelFontSizePx = `${barLabelSize}px`;
+const barLabelColor = this.formattingSettings.chartSettingsCard.barLabelColor.value?.value ?? '#333333';
+const barLabelShowBackground = this.formattingSettings.chartSettingsCard.barLabelShowBackground.value ?? false;
+const barLabelBackgroundColor = this.formattingSettings.chartSettingsCard.barLabelBackgroundColor.value?.value ?? '#FFFFFF';
+const barLabelBackgroundOpacity = (this.formattingSettings.chartSettingsCard.barLabelBackgroundOpacity.value ?? 80) / 100; // 0–100 → 0–1
 
-const labelData = barData.filter(d => d.height > 3); // Show labels for all bars taller than 3px
-const labels = this.labelsGroup.selectAll('text').data(labelData, (d: any) => d.key);
+const measureLabel = (d: BarData, fontSizePx: string): { w: number; h: number } => {
+    const t = d.type === 'sales' ? d3.format(',')(d.value) : String(d.value);
+    const el = this.g.append('text').attr('x', -9999).attr('y', -9999).style('font-size', fontSizePx).style('font-family', 'sans-serif').text(t);
+    const b = el.node()!.getBBox();
+    el.remove();
+    return { w: b.width, h: b.height };
+};
+
+const labelData = barData.filter(d => d.height > 3);
+const pad = 3;
+const labels = this.labelsGroup.selectAll<SVGGElement, BarData>('g.bar-label-wrap').data(labelData, (d: BarData) => d.key);
 labels.join(
-    enter => enter.append('text')
-        .attr('class', 'bar-label')
-        .style('font-size', barLabelFontSizePx)
-        .attr('x', (d: BarData) => d.x + d.width / 2)
-        .attr('y', height)
-        .attr('text-anchor', 'middle')
-        .attr('dominant-baseline', 'middle')
-        .text((d: BarData) => d.type === 'sales' ? d3.format(',')(d.value) : d.value)
-        .call(enter => enter.transition().duration(duration).attr('y', (d: BarData) => d.y + d.height / 2)),
-    update => update.call(update => update.transition().duration(duration)
-        .style('font-size', barLabelFontSizePx)
-        .attr('x', (d: BarData) => d.x + d.width / 2)
-        .attr('y', (d: BarData) => d.y + d.height / 2)
-        .text((d: BarData) => d.type === 'sales' ? d3.format(',')(d.value) : d.value)),
-    exit => exit.call(exit => exit.transition().duration(duration).attr('y', height).remove())
+    enter => {
+        const g = enter.append('g').attr('class', 'bar-label-wrap')
+            .attr('transform', (d: BarData) => `translate(${d.x + d.width / 2},${height})`);
+        g.each(function(this: SVGGElement, d: BarData) {
+            const sel = d3.select(this);
+            const M = measureLabel(d, barLabelFontSizePx);
+            sel.append('rect').attr('class', 'bar-label-bg')
+                .attr('x', -M.w / 2 - pad).attr('y', -M.h / 2 - pad)
+                .attr('width', M.w + 2 * pad).attr('height', M.h + 2 * pad)
+                .attr('rx', 2).attr('fill', barLabelBackgroundColor).attr('opacity', barLabelBackgroundOpacity)
+                .style('display', barLabelShowBackground ? null : 'none');
+            sel.append('text').attr('class', 'bar-label')
+                .attr('text-anchor', 'middle').attr('dominant-baseline', 'middle')
+                .style('font-size', barLabelFontSizePx).style('fill', barLabelColor)
+                .text(d.type === 'sales' ? d3.format(',')(d.value) : d.value);
+        });
+        g.transition().duration(duration).attr('transform', (d: BarData) => `translate(${d.x + d.width / 2},${d.y + d.height / 2})`);
+        return g;
+    },
+    update => {
+        update.each(function(this: SVGGElement, d: BarData) {
+            const sel = d3.select(this);
+            const M = measureLabel(d, barLabelFontSizePx);
+            sel.select('rect.bar-label-bg')
+                .attr('x', -M.w / 2 - pad).attr('y', -M.h / 2 - pad)
+                .attr('width', M.w + 2 * pad).attr('height', M.h + 2 * pad)
+                .attr('fill', barLabelBackgroundColor).attr('rx', 2).attr('opacity', barLabelBackgroundOpacity)
+                .style('display', barLabelShowBackground ? null : 'none');
+            sel.select('text.bar-label')
+                .style('font-size', barLabelFontSizePx).style('fill', barLabelColor)
+                .text(d.type === 'sales' ? d3.format(',')(d.value) : d.value);
+        });
+        return update.transition().duration(duration).attr('transform', (d: BarData) => `translate(${d.x + d.width / 2},${d.y + d.height / 2})`);
+    },
+    exit => exit.transition().duration(duration).attr('transform', (d: BarData) => `translate(${d.x + d.width / 2},${height})`).remove()
 );
 }
 
@@ -748,40 +785,89 @@ this.g.selectAll('.left-axis-label').remove();
 this.g.selectAll('.right-axis-label').remove();
 }
 
-private addAxisLabels(leftLabel: string, rightLabel: string) {
-    const { height } = this.chartSize;
-    // 左右坐标轴标签大小：使用格式窗格 axisLabelFontSize 设置
+private addAxisLabels(
+    leftLabel: string,
+    rightLabel: string,
+    leftAxisMaxValue?: number,
+    rightAxisMaxValue?: number
+) {
+    const { height, width } = this.chartSize;
     const axisLabelSize = this.formattingSettings.chartSettingsCard.axisLabelFontSize.value ?? 10;
     const axisLabelFontSizePx = `${axisLabelSize}px`;
+    const axisTickSize = this.formattingSettings.chartSettingsCard.axisTickFontSize.value ?? 10;
+    const axisTickFontSizePx = `${axisTickSize}px`;
 
-    // Left axis label (vertical, on the left side)
+    // 根据刻度数字长度动态计算标题与坐标轴的距离（数字越长，标题离轴越远）
+    const gap = 10; // 标题与刻度数字之间的最小间距
+    const tickPadding = 3; // 与 d3 轴默认一致
+    let leftLabelX = -this.margin.left + 15;
+    let rightLabelX = width + 15; // 默认在轴线右侧 15px，后续会按刻度数字宽度放大
+
+    const measureText = (text: string, fontSizePx: string): number => {
+        const m = this.g.append('text')
+            .attr('x', -9999).attr('y', -9999)
+            .style('font-size', fontSizePx)
+            .style('font-family', 'sans-serif')
+            .style('visibility', 'hidden')
+            .text(text);
+        const w = m.node()!.getBBox().width;
+        m.remove();
+        return w;
+    };
+
+    if (leftAxisMaxValue != null && isFinite(leftAxisMaxValue)) {
+        const leftText = d3.format(',')(leftAxisMaxValue);
+        const leftNumWidth = measureText(leftText, axisTickFontSizePx);
+        leftLabelX = -(tickPadding + leftNumWidth + gap);
+    } else {
+        const leftAxisNode = this.yLeftAxisGroup.node();
+        if (leftAxisNode) {
+            try {
+                const leftBBox = (leftAxisNode as SVGGElement).getBBox();
+                leftLabelX = Math.min(leftLabelX, leftBBox.x - gap);
+            } catch (_) { /* ignore */ }
+        }
+    }
+    if (rightAxisMaxValue != null && isFinite(rightAxisMaxValue)) {
+        const rightText = d3.format(',')(rightAxisMaxValue);
+        const rightNumWidth = measureText(rightText, axisTickFontSizePx);
+        rightLabelX = width + tickPadding + rightNumWidth + gap;
+    } else {
+        const rightAxisNode = this.yRightAxisGroup.node();
+        if (rightAxisNode) {
+            try {
+                const rightBBox = (rightAxisNode as SVGGElement).getBBox();
+                rightLabelX = width + rightBBox.x + rightBBox.width + gap;
+            } catch (_) { /* ignore */ }
+        }
+    }
+
     const leftLabelSelection = this.g.selectAll<SVGTextElement, number>('.left-axis-label').data([1]);
     leftLabelSelection.enter()
         .append('text')
         .attr('class', 'left-axis-label')
         .merge(leftLabelSelection)
-        .attr('x', -this.margin.left + 15) // Position outside the left margin
+        .attr('x', leftLabelX)
         .attr('y', height / 2)
         .attr('text-anchor', 'middle')
         .attr('dominant-baseline', 'middle')
         .style('font-size', axisLabelFontSizePx)
         .attr('fill', '#666')
-        .attr('transform', `rotate(-90, ${-this.margin.left + 15}, ${height / 2})`) // Rotate 90 degrees counterclockwise
+        .attr('transform', `rotate(-90, ${leftLabelX}, ${height / 2})`)
         .text(leftLabel);
 
-    // Right axis label (vertical, on the right side)
     const rightLabelSelection = this.g.selectAll<SVGTextElement, number>('.right-axis-label').data([1]);
     rightLabelSelection.enter()
         .append('text')
         .attr('class', 'right-axis-label')
         .merge(rightLabelSelection)
-        .attr('x', this.margin.left + this.chartSize.width - 15) // Position 15px left of right axis (same distance as left axis)
+        .attr('x', rightLabelX)
         .attr('y', height / 2)
         .attr('text-anchor', 'middle')
         .attr('dominant-baseline', 'middle')
         .style('font-size', axisLabelFontSizePx)
         .attr('fill', '#666')
-        .attr('transform', `rotate(90, ${this.margin.left + this.chartSize.width - 15}, ${height / 2})`) // Rotate 90 degrees clockwise
+        .attr('transform', `rotate(90, ${rightLabelX}, ${height / 2})`)
         .text(rightLabel);
 }
 

@@ -112,6 +112,34 @@
                         "numeric": true
                     }
                 },
+                "barLabelColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "barLabelShowBackground": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "barLabelBackgroundColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "barLabelBackgroundOpacity": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
                 "axisLabelFontSize": {
                     "type": {
                         "numeric": true
